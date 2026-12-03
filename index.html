@@ -607,9 +607,6 @@ body.display-closed .app, body.display-closed .toast { display: none !important;
   background: #080808;
   color: #f5f5f5;
 }
-body.display-closed #closedScreen { display: flex; }
-#closedScreen .closed-title { font-size: 22px; font-weight: 900; letter-spacing: .22em; }
-#closedScreen .closed-copy { max-width: 300px; color: #888; font-size: 12px; line-height: 1.6; }
 
 @media(max-width:760px) {
   .app { padding: 16px 12px 30px; }
@@ -1017,11 +1014,6 @@ body.display-closed #closedScreen { display: flex; }
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div id="closedScreen" aria-live="polite">
-  <div class="closed-title">DARKZ</div>
-  <div class="closed-copy">Display closed. Your design is saved on this device.</div>
-  <button class="btn primary" id="returnEditorBtn" type="button">RETURN TO EDITOR</button>
-</div>
 
 <script>
 (() => {
@@ -1477,9 +1469,6 @@ function closeDisplayMode() {
   }
 }
 
-$("returnEditorBtn").addEventListener("click", () => {
-  location.replace("./");
-});
 
 $("replayAnimationBtn").addEventListener("click", () => {
   playEntranceAnimation();
