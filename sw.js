@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "darkz-pwa-v3";
+const CACHE_NAME = "darkz-pwa-v4";
 
 const APP_SHELL = [
   "./",
@@ -22,7 +22,9 @@ self.addEventListener("activate", event => {
     caches.keys()
       .then(keys => Promise.all(
         keys
-          .filter(key => key.startsWith("darkz-pwa-") && key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("darkz-pwa-") && key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -33,7 +35,6 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-
   if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === "navigate") {
@@ -47,17 +48,41 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(async () => {
-          return await caches.match(event.request) ||
-                 await caches.match("./index.html");
-        })
+        .catch(async () =>
+          await caches.match(event.request) ||
+          await caches.match("./index.html")
+        )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
+    caches.match(event.request).then(cached =>
+      cached || fetch(event.request)
+    )
+  );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+
+  const targetUrl = new URL("./", self.location.href).href;
+
+  event.waitUntil(
+    self.clients.matchAll({
+      type: "window",
+      includeUncontrolled: true
+    }).then(async clients => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          await client.focus();
+          return;
+        }
+      }
+
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
     })
   );
 });
