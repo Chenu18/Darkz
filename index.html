@@ -1466,11 +1466,15 @@ document.addEventListener("fullscreenchange", () => {
 
 function closeDisplayMode() {
   if (!displayLaunch) return;
-  document.body.classList.remove("display-launch", "fullscreen-mode");
-  document.body.classList.add("display-closed");
-  // A PWA window generally cannot be closed by page script. Show a clear
-  // exit screen instead of leaving the user on a blank/black page.
-  history.replaceState({darkzDisplayClosed:true}, "", "./?mode=closed");
+
+  document.body.classList.remove("display-launch", "fullscreen-mode", "display-closed");
+
+  // Return to the previously opened app/screen.
+  if (history.length > 1) {
+    history.back();
+  } else {
+    window.close();
+  }
 }
 
 $("returnEditorBtn").addEventListener("click", () => {
