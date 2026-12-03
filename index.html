@@ -203,17 +203,7 @@ header {
   white-space: pre-wrap;
 }
 
-.preview-hint {
-  position: absolute;
-  bottom: 20px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: #777;
-  font-size: 9px;
-  letter-spacing: .2em;
-  pointer-events: none;
-}
+
 
 .floating {
   position: absolute;
@@ -483,6 +473,35 @@ footer {
   50% { filter: brightness(1.4); }
 }
 
+@keyframes dz-star {
+  0%, 100% { opacity: .82; transform: scale(.985); filter: brightness(1) drop-shadow(0 0 8px currentColor); }
+  45% { opacity: 1; transform: scale(1.025); filter: brightness(1.8) drop-shadow(0 0 24px currentColor); }
+  65% { opacity: .94; transform: scale(1); filter: brightness(1.25) drop-shadow(0 0 14px currentColor); }
+}
+
+@keyframes dz-spectrum {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+@keyframes dz-starfield {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 5px rgba(255,255,255,.25)); }
+  50% { filter: brightness(1.65) drop-shadow(0 0 18px rgba(255,255,255,.8)); }
+}
+
+.multi-glow {
+  background-size: 300% 300% !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  animation: dz-spectrum 5s linear infinite, dz-starfield 1.8s ease-in-out infinite !important;
+}
+
+.sign-star-glow {
+  animation: dz-star 1.8s ease-in-out infinite;
+}
+
 .glow-animation {
   animation: dz-glow 2s ease-in-out infinite;
 }
@@ -537,6 +556,48 @@ body.fullscreen-mode .design-main {
 }
 
 body.fullscreen-mode .floating { display: none !important; }
+
+/* Notification-launched display: no editor and no Fullscreen API overlay */
+body.display-launch {
+  padding: 0 !important;
+  overflow: hidden;
+  min-height: 100dvh;
+}
+
+body.display-launch .app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: 0;
+  margin: 0;
+}
+
+body.display-launch header,
+body.display-launch .editor,
+body.display-launch footer,
+body.display-launch .preview-tools,
+body.display-launch #previewNote,
+body.display-launch .panel-title,
+body.display-launch .floating,
+body.display-launch .toast {
+  display: none !important;
+}
+
+body.display-launch .layout { display: block; height: 100%; }
+body.display-launch .layout > section:first-child {
+  height: 100%; width: 100%; padding: 0; border: 0;
+  border-radius: 0; background: #080808;
+}
+body.display-launch .preview-wrap,
+body.display-launch .preview {
+  width: 100%; height: 100dvh; min-height: 100dvh;
+  border: 0; border-radius: 0;
+}
+body.display-launch .design-main { font-size: clamp(36px, 9vw, 90px); }
+body.display-closed { background: #000 !important; padding: 0 !important; }
+body.display-closed .app, body.display-closed .toast { display: none !important; }
 
 @media(max-width:760px) {
   .app { padding: 16px 12px 30px; }
@@ -832,6 +893,7 @@ body.fullscreen-mode .floating { display: none !important; }
         <option value="bounce">Bounce</option>
         <option value="flip">Flip</option>
         <option value="float">Float</option>
+        <option value="star">Star shimmer</option>
       </select>
     </div>
 
@@ -849,6 +911,7 @@ body.fullscreen-mode .floating { display: none !important; }
         <option value="bounce">Bounce</option>
         <option value="flip">Flip</option>
         <option value="float">Float</option>
+        <option value="star">Star shimmer</option>
       </select>
     </div>
 
@@ -860,6 +923,18 @@ body.fullscreen-mode .floating { display: none !important; }
     <div class="field">
       <label for="glowColor">Text glow colour</label>
       <input id="glowColor" type="color" value="#ffffff">
+    </div>
+
+    <div class="switchline">
+      <div><strong>Multi-colour star glow</strong><small>Blend several colours together and animate them like a glowing star</small></div>
+      <input class="switch" id="multiGlowEnabled" type="checkbox" checked>
+    </div>
+
+    <div class="grid2">
+      <div class="field"><label for="glowColor2">Glow colour 2</label><input id="glowColor2" type="color" value="#ff3b8d"></div>
+      <div class="field"><label for="glowColor3">Glow colour 3</label><input id="glowColor3" type="color" value="#7b5cff"></div>
+      <div class="field"><label for="glowColor4">Glow colour 4</label><input id="glowColor4" type="color" value="#00d5ff"></div>
+      <div class="field"><label for="glowColor5">Glow colour 5</label><input id="glowColor5" type="color" value="#ffe45e"></div>
     </div>
 
     <div class="field">
@@ -911,14 +986,8 @@ body.fullscreen-mode .floating { display: none !important; }
 
   <div class="section editor">
     <h3 class="panel-title">Display behaviour</h3>
-
-    <div class="switchline">
-      <div><strong>Tap to dismiss hint</strong><small>Hide the tap-to-continue message</small></div>
-      <input class="switch" id="tapDismiss" type="checkbox" checked>
-    </div>
-
     <div class="notice">
-      DARKZ is a web app. It cannot monitor Android unlock events, display over other apps, guarantee permanent notifications, or block screenshots.
+      Notification launch opens the clean display view. Tap the display to close it. Android and Chrome still control app-window closing and system gestures.
     </div>
   </div>
 
@@ -963,6 +1032,11 @@ const defaults = {
   exitAnimation: "fade",
   animationSpeed: 1,
   glowColor: "#ffffff",
+  glowColor2: "#ff3b8d",
+  glowColor3: "#7b5cff",
+  glowColor4: "#00d5ff",
+  glowColor5: "#ffe45e",
+  multiGlowEnabled: true,
   glowStrength: 40,
   glowRange: 30,
   glowEnabled: true,
@@ -971,8 +1045,6 @@ const defaults = {
   opacity: 88,
   floatSize: 48,
   autoHide: false,
-  tapDismiss: true,
-  hintVisible: true,
   floatX: null,
   floatY: null,
 
@@ -986,6 +1058,8 @@ let toastTimer = null;
 let drag = null;
 let suppressFloatingClick = false;
 let deferredInstallPrompt = null;
+const displayLaunch = new URLSearchParams(location.search).get("mode") === "display";
+const displayClosed = new URLSearchParams(location.search).get("mode") === "closed";
 
 function toast(message) {
   const el = $("toast");
@@ -1024,15 +1098,16 @@ function syncControls() {
     "signText","signSize","signColor","signFont",
     "signPosition","signSpacing","signGlow",
     "entranceAnimation","exitAnimation","animationSpeed",
-    "glowColor","glowStrength","glowRange",
+    "glowColor","glowColor2","glowColor3","glowColor4","glowColor5",
+    "glowStrength","glowRange",
     "opacity","floatSize"
   ];
 
   values.forEach(id => setValue(id, state[id]));
 
   [
-    "animateSign","showSign","glowEnabled",
-    "floatEnabled","autoHide","tapDismiss"
+    "animateSign","showSign","glowEnabled","multiGlowEnabled",
+    "floatEnabled","autoHide"
   ].forEach(id => $(id).checked = !!state[id]);
 }
 
@@ -1047,7 +1122,8 @@ const animationNames = {
   blur: "dz-blur",
   bounce: "dz-bounce",
   flip: "dz-flip",
-  float: "dz-float"
+  float: "dz-float",
+  star: "dz-star"
 };
 
 function animateElement(element, animation, reverse = false) {
@@ -1067,28 +1143,6 @@ function playEntranceAnimation() {
   if (state.animateSign && state.showSign) {
     animateElement($("signArea"), state.entranceAnimation);
   }
-}
-
-function playExitAnimation() {
-  const name = animationNames[state.exitAnimation] || "";
-
-  if (!name) {
-    exitFullscreenNow();
-    return;
-  }
-
-  animateElement($("design"), state.exitAnimation, true);
-
-  setTimeout(exitFullscreenNow, state.animationSpeed * 1000);
-}
-
-function exitFullscreenNow() {
-  if (document.fullscreenElement) {
-    document.exitFullscreen().catch(() => {});
-  }
-
-  document.body.classList.remove("fullscreen-mode");
-  $("fullscreenBtn").textContent = "FULL SCREEN";
 }
 
 function render() {
@@ -1126,24 +1180,33 @@ function render() {
   $("previewShade").style.background =
     `rgba(0,0,0,${Number(state.overlay) / 100})`;
 
-  const glow = state.glowEnabled ? state.glowStrength : 0;
-  const glowRange = state.glowRange;
+  const glow = state.glowEnabled ? Number(state.glowStrength) : 0;
+  const glowRange = Number(state.glowRange);
+  const glowColours = [state.glowColor, state.glowColor2, state.glowColor3,
+    state.glowColor4, state.glowColor5].filter(Boolean);
+  const mainPreview = $("mainPreview");
+  const multiGlow = state.glowEnabled && state.multiGlowEnabled && glow > 0;
 
-  $("mainPreview").style.textShadow = glow > 0
-    ? `0 0 ${glowRange * .35}px ${state.glowColor},
-       0 0 ${glowRange}px ${state.glowColor},
-       0 0 ${glowRange * 1.5}px ${state.glowColor}`
-    : "none";
+  mainPreview.classList.toggle("multi-glow", multiGlow);
+  mainPreview.classList.toggle("glow-animation", state.glowEnabled && !multiGlow && glow > 0);
+  mainPreview.style.animationDuration = Math.max(.5, state.animationSpeed * 2) + "s";
 
-  $("mainPreview").style.opacity = "1";
-
-  if (state.glowEnabled && glow > 0) {
-    $("mainPreview").classList.add("glow-animation");
-    $("mainPreview").style.animationDuration =
-      Math.max(.5, state.animationSpeed * 2) + "s";
+  if (multiGlow) {
+    mainPreview.style.backgroundImage = `linear-gradient(90deg, ${glowColours.join(", ")}, ${glowColours[0]})`;
+    mainPreview.style.textShadow = glowColours.map((colour, i) =>
+      `0 0 ${Math.max(2, glowRange * (0.45 + i * .12))}px ${colour}`
+    ).join(",");
+    mainPreview.style.filter = `brightness(${1 + glow / 250})`;
   } else {
-    $("mainPreview").classList.remove("glow-animation");
+    mainPreview.style.backgroundImage = "none";
+    mainPreview.style.color = state.textColor;
+    mainPreview.style.webkitTextFillColor = "";
+    mainPreview.style.textShadow = glow > 0
+      ? `0 0 ${glowRange * .35}px ${state.glowColor}, 0 0 ${glowRange}px ${state.glowColor}, 0 0 ${glowRange * 1.5}px ${state.glowColor}`
+      : "none";
+    mainPreview.style.filter = "none";
   }
+  mainPreview.style.opacity = "1";
 
   /* Sign rendering */
 
@@ -1164,12 +1227,13 @@ function render() {
   sign.style.fontFamily = signFonts[state.signFont];
 
   const signGlow = Number(state.signGlow);
-
+  const signColours = state.multiGlowEnabled
+    ? glowColours
+    : [state.signColor];
   sign.style.textShadow = signGlow > 0
-    ? `0 0 ${signGlow * .15}px ${state.signColor},
-       0 0 ${signGlow * .5}px ${state.signColor},
-       0 0 ${signGlow}px ${state.signColor}`
+    ? signColours.map((colour, i) => `0 0 ${Math.max(2, signGlow * (.25 + i * .12))}px ${colour}`).join(",")
     : "none";
+  sign.classList.toggle("sign-star-glow", state.animateSign && state.showSign && state.glowEnabled);
 
   signArea.style.display = state.showSign ? "flex" : "none";
   signArea.style.margin = state.signSpacing + "px 0";
@@ -1224,7 +1288,6 @@ function render() {
     floating.style.bottom = "18px";
   }
 
-  $("hintPreview").style.display = state.hintVisible ? "block" : "none";
 }
 
 /* Bind controls */
@@ -1266,7 +1329,7 @@ function bindSwitch(id, key) {
 ].forEach(id => bindText(id,id));
 
 [
-  "bgColor","textColor","signColor","glowColor"
+  "bgColor","textColor","signColor","glowColor","glowColor2","glowColor3","glowColor4","glowColor5"
 ].forEach(id => bindValue(id,id));
 
 [
@@ -1280,7 +1343,7 @@ function bindSwitch(id, key) {
 ].forEach(id => bindSelect(id,id));
 
 [
-  "animateSign","showSign","glowEnabled","floatEnabled","autoHide","tapDismiss"
+  "animateSign","showSign","glowEnabled","multiGlowEnabled","floatEnabled","autoHide"
 ].forEach(id => bindSwitch(id,id));
 
 /* Preset sign buttons */
@@ -1346,26 +1409,13 @@ $("removeBg").addEventListener("click", () => {
   toast("Background removed");
 });
 
-/* Full screen */
+/* Full-screen preview */
 
 async function enterFullscreen() {
-  try {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
-    }
-
-    document.body.classList.add("fullscreen-mode");
-    $("fullscreenBtn").textContent = "FULL SCREEN ACTIVE";
-    playEntranceAnimation();
-    toast("DARKZ display activated");
-  } catch (e) {
-    toast("Full screen unavailable in this browser");
-  }
-}
-
-function exitFullscreen() {
-  playExitAnimation();
-  toast("Closing display");
+  document.body.classList.add("fullscreen-mode");
+  $("fullscreenBtn").textContent = "FULL SCREEN ACTIVE";
+  playEntranceAnimation();
+  toast("DARKZ display activated");
 }
 
 $("fullscreenBtn").addEventListener("click", enterFullscreen);
@@ -1373,11 +1423,18 @@ $("fullscreenBtn").addEventListener("click", enterFullscreen);
 document.addEventListener("fullscreenchange", () => {
   const active = !!document.fullscreenElement;
   document.body.classList.toggle("fullscreen-mode", active);
-
-  if (!active) {
-    $("fullscreenBtn").textContent = "FULL SCREEN";
-  }
+  if (!active) $("fullscreenBtn").textContent = "FULL SCREEN";
 });
+
+function closeDisplayMode() {
+  if (!displayLaunch) return;
+  document.body.classList.remove("display-launch");
+  document.body.classList.add("display-closed");
+  try { window.close(); } catch (e) {}
+  setTimeout(() => {
+    if (!document.hidden) location.replace("./?mode=closed");
+  }, 180);
+}
 
 $("replayAnimationBtn").addEventListener("click", () => {
   playEntranceAnimation();
@@ -1407,16 +1464,13 @@ $("floatingButton").addEventListener("click", e => {
 
 $("preview").addEventListener("click", e => {
   if (e.target.closest("#floatingButton")) return;
-
-  if (document.fullscreenElement) {
-    exitFullscreen();
+  if (displayLaunch) {
+    closeDisplayMode();
     return;
   }
-
-  if (state.tapDismiss && state.hintVisible) {
-    state.hintVisible = false;
-    render();
-    persist();
+  if (document.body.classList.contains("fullscreen-mode")) {
+    document.body.classList.remove("fullscreen-mode");
+    $("fullscreenBtn").textContent = "FULL SCREEN";
   }
 });
 
@@ -1587,14 +1641,14 @@ async function enableNotifications() {
     const registration = await navigator.serviceWorker.ready;
 
     await registration.showNotification("DARKZ is active", {
-      body: "Your DARKZ display is ready.",
+      body: "Tap to open your full-screen DARKZ display.",
       icon: "./icon-192.png",
       badge: "./icon-192.png",
       tag: "darkz-active",
       renotify: false,
       requireInteraction: true,
       silent: true,
-      data: {url: location.href}
+      data: {url: new URL("./?mode=display", location.href).href}
     });
 
     notificationBtn.textContent = "NOTIFICATIONS ENABLED";
@@ -1636,7 +1690,19 @@ $("resetBtn").addEventListener("click", () => {
 load();
 syncControls();
 render();
-startAutoHide();
+
+if (displayClosed) {
+  document.body.classList.add("display-closed");
+} else if (displayLaunch) {
+  document.body.classList.add("display-launch");
+  setEditorOpen(false, false);
+  // Keep Android/browser Back from revealing the editor underneath.
+  history.pushState({darkzDisplay:true}, "", location.href);
+  window.addEventListener("popstate", closeDisplayMode);
+  requestAnimationFrame(() => playEntranceAnimation());
+} else {
+  startAutoHide();
+}
 
 })();
 </script>
