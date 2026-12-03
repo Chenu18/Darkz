@@ -88,7 +88,7 @@ footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacin
         <div class="design-main" id="mainPreview">D A R K Z</div>
         <div class="design-sub" id="subPreview">YOUR SCREEN. YOUR IDENTITY.</div>
       </div>
-      <div class="preview-hint" id="hintPreview">TAP TO CONTINUE</div>
+    
       <button class="floating" id="floatingButton" type="button" aria-label="Open customization controls" title="Customize">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
       </button>
@@ -173,7 +173,7 @@ footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacin
   const defaults = {
     mainText:"D A R K Z",subText:"YOUR SCREEN. YOUR IDENTITY.",bgColor:"#080808",textColor:"#f5f5f5",
     overlay:0,font:"system",weight:"800",size:54,spacing:18,position:"center",align:"center",
-    floatEnabled:true,opacity:88,floatSize:48,autoHide:false,tapDismiss:true,hintVisible:true,
+    floatEnabled:true,opacity:88,floatSize:48,autoHide:false,
     floatX:null,floatY:null,logoData:"",bgData:""
   };
   let state = {...defaults};
@@ -230,11 +230,7 @@ footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacin
     if(state.floatX!==null&&state.floatY!==null){
       float.style.left=state.floatX+"px";float.style.top=state.floatY+"px";float.style.right="auto";float.style.bottom="auto";
     }else{float.style.left="auto";float.style.top="auto";float.style.right="18px";float.style.bottom="18px";}
-    $("hintPreview").style.display=state.hintVisible?"block":"none";
-    const logo=$("logoPreview");
-    logo.style.display=state.logoData?"block":"none";
-    if(state.logoData)logo.src=state.logoData;
-    $("preview").style.cursor=state.tapDismiss?"pointer":"default";
+  
   }
   function bindText(id,key){$(id).addEventListener("input",e=>{state[key]=e.target.value;render();persist();});}
   function bindValue(id,key,cast=v=>v){$(id).addEventListener("input",e=>{state[key]=cast(e.target.value);render();persist();});$(id).addEventListener("change",e=>{state[key]=cast(e.target.value);render();persist();});}
