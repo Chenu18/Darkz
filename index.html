@@ -76,6 +76,7 @@ footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacin
 <header>
   <div><div class="brand">DARKZ</div><div class="sub">CUSTOM DISPLAY STUDIO</div></div>
   <div class="header-actions">
+    <button class="btn primary" id="installBtn" type="button">INSTALL APP</button>
     <button class="btn" id="resetBtn" type="button">Reset</button>
     <button class="btn primary" id="saveBtn" type="button">Save design</button>
   </div>
@@ -189,6 +190,37 @@ footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacin
     const el=$("toast"); el.textContent=message; el.classList.add("show");
     clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),1900);
   }
+    // DARKZ PWA installation
+  let deferredInstallPrompt = null;
+  const installBtn = $("installBtn");
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installBtn.textContent = "INSTALL APP";
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installBtn.textContent = "INSTALLED";
+    installBtn.disabled = true;
+    toast("DARKZ installed successfully");
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+
+      const result = await deferredInstallPrompt.userChoice;
+      if (result.outcome === "accepted") {
+        installBtn.textContent = "INSTALLING...";
+      }
+
+      deferredInstallPrompt = null;
+    } else {
+      toast("Chrome menu ⋮ → Install app");
+    }
+  });
   function load(){
     try{
       const saved=localStorage.getItem("darkz_design_v1");
