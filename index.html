@@ -490,12 +490,9 @@ footer {
 }
 
 .multi-glow {
-  background-size: 300% 300% !important;
-  background-clip: text !important;
-  -webkit-background-clip: text !important;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  animation: dz-spectrum 5s linear infinite, dz-starfield 1.8s ease-in-out infinite !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: dz-starfield var(--glow-speed, 1.8s) ease-in-out infinite !important;
+  will-change: filter;
 }
 
 .sign-star-glow {
@@ -596,8 +593,23 @@ body.display-launch .preview {
   border: 0; border-radius: 0;
 }
 body.display-launch .design-main { font-size: clamp(36px, 9vw, 90px); }
-body.display-closed { background: #000 !important; padding: 0 !important; }
+body.display-closed { background: #080808 !important; padding: 0 !important; min-height: 100dvh; }
 body.display-closed .app, body.display-closed .toast { display: none !important; }
+#closedScreen {
+  display: none;
+  min-height: 100dvh;
+  padding: 28px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  background: #080808;
+  color: #f5f5f5;
+}
+body.display-closed #closedScreen { display: flex; }
+#closedScreen .closed-title { font-size: 22px; font-weight: 900; letter-spacing: .22em; }
+#closedScreen .closed-copy { max-width: 300px; color: #888; font-size: 12px; line-height: 1.6; }
 
 @media(max-width:760px) {
   .app { padding: 16px 12px 30px; }
@@ -935,7 +947,13 @@ body.display-closed .app, body.display-closed .toast { display: none !important;
       <div class="field"><label for="glowColor3">Glow colour 3</label><input id="glowColor3" type="color" value="#7b5cff"></div>
       <div class="field"><label for="glowColor4">Glow colour 4</label><input id="glowColor4" type="color" value="#00d5ff"></div>
       <div class="field"><label for="glowColor5">Glow colour 5</label><input id="glowColor5" type="color" value="#ffe45e"></div>
+      <div class="field"><label for="glowColor6">Glow colour 6</label><input id="glowColor6" type="color" value="#65ff9a"></div>
+      <div class="field"><label for="glowColor7">Glow colour 7</label><input id="glowColor7" type="color" value="#ff8a3d"></div>
+      <div class="field"><label for="glowColor8">Glow colour 8</label><input id="glowColor8" type="color" value="#4d7dff"></div>
+      <div class="field"><label for="glowColor9">Glow colour 9</label><input id="glowColor9" type="color" value="#ff4df0"></div>
+      <div class="field"><label for="glowColor10">Glow colour 10</label><input id="glowColor10" type="color" value="#b8ff35"></div>
     </div>
+    <p class="muted">All ten colours can glow together. Change each colour independently.</p>
 
     <div class="field">
       <label for="glowStrength">Text glow intensity <span id="glowStrengthValue">40%</span></label>
@@ -999,6 +1017,12 @@ body.display-closed .app, body.display-closed .toast { display: none !important;
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div id="closedScreen" aria-live="polite">
+  <div class="closed-title">DARKZ</div>
+  <div class="closed-copy">Display closed. Your design is saved on this device.</div>
+  <button class="btn primary" id="returnEditorBtn" type="button">RETURN TO EDITOR</button>
+</div>
+
 <script>
 (() => {
 "use strict";
@@ -1036,6 +1060,11 @@ const defaults = {
   glowColor3: "#7b5cff",
   glowColor4: "#00d5ff",
   glowColor5: "#ffe45e",
+  glowColor6: "#65ff9a",
+  glowColor7: "#ff8a3d",
+  glowColor8: "#4d7dff",
+  glowColor9: "#ff4df0",
+  glowColor10: "#b8ff35",
   multiGlowEnabled: true,
   glowStrength: 40,
   glowRange: 30,
@@ -1099,6 +1128,7 @@ function syncControls() {
     "signPosition","signSpacing","signGlow",
     "entranceAnimation","exitAnimation","animationSpeed",
     "glowColor","glowColor2","glowColor3","glowColor4","glowColor5",
+    "glowColor6","glowColor7","glowColor8","glowColor9","glowColor10",
     "glowStrength","glowRange",
     "opacity","floatSize"
   ];
@@ -1183,28 +1213,35 @@ function render() {
   const glow = state.glowEnabled ? Number(state.glowStrength) : 0;
   const glowRange = Number(state.glowRange);
   const glowColours = [state.glowColor, state.glowColor2, state.glowColor3,
-    state.glowColor4, state.glowColor5].filter(Boolean);
+    state.glowColor4, state.glowColor5, state.glowColor6, state.glowColor7,
+    state.glowColor8, state.glowColor9, state.glowColor10].filter(Boolean);
   const mainPreview = $("mainPreview");
   const multiGlow = state.glowEnabled && state.multiGlowEnabled && glow > 0;
 
   mainPreview.classList.toggle("multi-glow", multiGlow);
   mainPreview.classList.toggle("glow-animation", state.glowEnabled && !multiGlow && glow > 0);
   mainPreview.style.animationDuration = Math.max(.5, state.animationSpeed * 2) + "s";
+  mainPreview.style.setProperty("--glow-speed", Math.max(.5, state.animationSpeed * 2) + "s");
+  mainPreview.style.color = state.textColor;
+  mainPreview.style.webkitTextFillColor = "currentColor";
+  mainPreview.style.backgroundImage = "none";
+  mainPreview.style.filter = "none";
 
-  if (multiGlow) {
-    mainPreview.style.backgroundImage = `linear-gradient(90deg, ${glowColours.join(", ")}, ${glowColours[0]})`;
-    mainPreview.style.textShadow = glowColours.map((colour, i) =>
-      `0 0 ${Math.max(2, glowRange * (0.45 + i * .12))}px ${colour}`
-    ).join(",");
-    mainPreview.style.filter = `brightness(${1 + glow / 250})`;
+  if (glow > 0) {
+    const layers = multiGlow
+      ? glowColours.flatMap((colour, i) => [
+          `0 0 ${Math.max(2, glowRange * (.25 + i * .025))}px ${colour}`,
+          `0 0 ${Math.max(3, glowRange * (.55 + i * .035))}px ${colour}`
+        ])
+      : [
+          `0 0 ${glowRange * .35}px ${state.glowColor}`,
+          `0 0 ${glowRange}px ${state.glowColor}`,
+          `0 0 ${glowRange * 1.5}px ${state.glowColor}`
+        ];
+    mainPreview.style.textShadow = layers.join(",");
+    mainPreview.style.filter = `brightness(${1 + glow / 500})`;
   } else {
-    mainPreview.style.backgroundImage = "none";
-    mainPreview.style.color = state.textColor;
-    mainPreview.style.webkitTextFillColor = "";
-    mainPreview.style.textShadow = glow > 0
-      ? `0 0 ${glowRange * .35}px ${state.glowColor}, 0 0 ${glowRange}px ${state.glowColor}, 0 0 ${glowRange * 1.5}px ${state.glowColor}`
-      : "none";
-    mainPreview.style.filter = "none";
+    mainPreview.style.textShadow = "none";
   }
   mainPreview.style.opacity = "1";
 
@@ -1329,7 +1366,8 @@ function bindSwitch(id, key) {
 ].forEach(id => bindText(id,id));
 
 [
-  "bgColor","textColor","signColor","glowColor","glowColor2","glowColor3","glowColor4","glowColor5"
+  "bgColor","textColor","signColor","glowColor","glowColor2","glowColor3","glowColor4","glowColor5",
+  "glowColor6","glowColor7","glowColor8","glowColor9","glowColor10"
 ].forEach(id => bindValue(id,id));
 
 [
@@ -1428,13 +1466,16 @@ document.addEventListener("fullscreenchange", () => {
 
 function closeDisplayMode() {
   if (!displayLaunch) return;
-  document.body.classList.remove("display-launch");
+  document.body.classList.remove("display-launch", "fullscreen-mode");
   document.body.classList.add("display-closed");
-  try { window.close(); } catch (e) {}
-  setTimeout(() => {
-    if (!document.hidden) location.replace("./?mode=closed");
-  }, 180);
+  // A PWA window generally cannot be closed by page script. Show a clear
+  // exit screen instead of leaving the user on a blank/black page.
+  history.replaceState({darkzDisplayClosed:true}, "", "./?mode=closed");
 }
+
+$("returnEditorBtn").addEventListener("click", () => {
+  location.replace("./");
+});
 
 $("replayAnimationBtn").addEventListener("click", () => {
   playEntranceAnimation();
@@ -1615,33 +1656,34 @@ installBtn.addEventListener("click", async () => {
 
 const notificationBtn = $("notificationBtn");
 
-async function enableNotifications() {
-  if (!("Notification" in window)) {
-    toast("Notifications are not supported");
-    return;
-  }
-
-  if (!("serviceWorker" in navigator)) {
-    toast("Service worker unavailable");
+async function toggleNotifications() {
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    toast("Notifications are not supported here");
     return;
   }
 
   try {
-    let permission = Notification.permission;
+    const registration = await navigator.serviceWorker.ready;
+    const currentlyOn = localStorage.getItem("darkz_notifications_on") === "true";
 
-    if (permission === "default") {
-      permission = await Notification.requestPermission();
+    if (currentlyOn) {
+      const active = await registration.getNotifications({tag:"darkz-active"});
+      active.forEach(item => item.close());
+      localStorage.setItem("darkz_notifications_on", "false");
+      notificationBtn.textContent = "ENABLE NOTIFICATIONS";
+      toast("DARKZ notifications turned off");
+      return;
     }
 
+    let permission = Notification.permission;
+    if (permission === "default") permission = await Notification.requestPermission();
     if (permission !== "granted") {
       toast("Allow notifications in Android settings");
       return;
     }
 
-    const registration = await navigator.serviceWorker.ready;
-
     await registration.showNotification("DARKZ is active", {
-      body: "Tap to open your full-screen DARKZ display.",
+      body: "Tap to open your full-screen DARKZ display. Use DARKZ settings to turn this off.",
       icon: "./icon-192.png",
       badge: "./icon-192.png",
       tag: "darkz-active",
@@ -1651,18 +1693,19 @@ async function enableNotifications() {
       data: {url: new URL("./?mode=display", location.href).href}
     });
 
-    notificationBtn.textContent = "NOTIFICATIONS ENABLED";
-    toast("Notification created");
+    localStorage.setItem("darkz_notifications_on", "true");
+    notificationBtn.textContent = "TURN OFF NOTIFICATIONS";
+    toast("Persistent notification enabled");
   } catch (e) {
     console.error(e);
-    toast("Could not create notification");
+    toast("Could not update notification");
   }
 }
 
-notificationBtn.addEventListener("click", enableNotifications);
+notificationBtn.addEventListener("click", toggleNotifications);
 
-if ("Notification" in window && Notification.permission === "granted") {
-  notificationBtn.textContent = "NOTIFICATIONS ENABLED";
+if (localStorage.getItem("darkz_notifications_on") === "true") {
+  notificationBtn.textContent = "TURN OFF NOTIFICATIONS";
 }
 
 /* Reset and save */
