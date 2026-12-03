@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="DARKZ — a customizable minimal display studio.">
+<title>DARKZ — Display Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#111;--panel2:#171717;--line:#292929;--muted:#888;--text:#f5f5f5;--accent:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:20px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font-size:20px;font-weight:850;letter-spacing:.24em}
+.sub{font-size:10px;color:var(--muted);letter-spacing:.17em;margin-top:5px}
+.header-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#171717;color:#eee;padding:10px 13px;border-radius:11px;font-size:12px;font-weight:650}
+.btn.primary{background:#f2f2f2;color:#080808;border-color:#f2f2f2}
+.btn:active{transform:scale(.98)}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}
+.panel-title{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin:0 0 14px}
+.preview-wrap{position:relative}
+.preview{position:relative;overflow:hidden;min-height:480px;height:min(68vh,680px);border-radius:15px;background:#080808;border:1px solid #252525;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.preview-bg{position:absolute;inset:0;background-position:center;background-size:cover;z-index:-2}
+.preview-shade{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:-1}
+.design{width:100%;padding:30px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.design-logo{max-width:65%;max-height:180px;object-fit:contain;display:none}
+.design-main{font-size:clamp(30px,6vw,64px);font-weight:800;letter-spacing:.18em;line-height:1.15}
+.design-sub{font-size:12px;letter-spacing:.22em;color:#aaa}
+.preview-hint{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:#777;font-size:9px;letter-spacing:.2em}
+.floating{position:absolute;z-index:5;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(245,245,245,.88);color:#080808;display:grid;place-items:center;box-shadow:0 5px 25px #0008;touch-action:none;user-select:none}
+.floating svg{width:21px;height:21px}
+.floating.hidden{display:none}
+.preview-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:11px;line-height:1.5}
+.editor{display:grid;gap:17px}
+.field{display:grid;gap:7px}
+.field label,.field-head{font-size:11px;color:#c8c8c8;font-weight:650;display:flex;justify-content:space-between;gap:10px}
+input[type=text],select{width:100%;background:#090909;color:#f5f5f5;border:1px solid #303030;border-radius:10px;padding:11px 12px;outline:none}
+input[type=color]{width:42px;height:34px;padding:2px;background:#111;border:1px solid #333;border-radius:8px}
+input[type=range]{width:100%;accent-color:#eee}
+input[type=file]{width:100%;font-size:11px;color:#aaa}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{min-width:0}
+.row .field{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.switchline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #242424}
+.switchline:last-child{border-bottom:0}
+.switchline strong{font-size:12px}
+.switchline small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.switch{appearance:none;width:42px;height:24px;border-radius:20px;background:#383838;position:relative;cursor:pointer;flex:none;transition:.2s}
+.switch:checked{background:#eee}
+.switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.switch:checked:before{left:21px;background:#111}
+.section{border-top:1px solid #292929;padding-top:15px}
+.notice{border:1px solid #393327;background:#17140f;color:#c9b99b;padding:11px;border-radius:10px;font-size:10px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#eee;color:#111;padding:10px 15px;border-radius:20px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.show{opacity:1}
+footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacing:.08em}
+@media(max-width:760px){.app{padding:16px 12px 30px}.layout{grid-template-columns:1fr}.preview{min-height:430px;height:58vh}.panel{padding:14px}.brand{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><div class="brand">DARKZ</div><div class="sub">CUSTOM DISPLAY STUDIO</div></div>
+  <div class="header-actions">
+    <button class="btn" id="resetBtn" type="button">Reset</button>
+    <button class="btn primary" id="saveBtn" type="button">Save design</button>
+  </div>
+</header>
+
+<main class="layout">
+<section class="panel">
+  <h2 class="panel-title">Live preview</h2>
+  <div class="preview-wrap">
+    <div class="preview" id="preview" aria-label="Live design preview">
+      <div class="preview-bg" id="previewBg"></div>
+      <div class="preview-shade" id="previewShade"></div>
+      <div class="design" id="design">
+        <img class="design-logo" id="logoPreview" alt="Custom logo preview">
+        <div class="design-main" id="mainPreview">D A R K Z</div>
+        <div class="design-sub" id="subPreview">YOUR SCREEN. YOUR IDENTITY.</div>
+      </div>
+      <div class="preview-hint" id="hintPreview">TAP TO CONTINUE</div>
+      <button class="floating" id="floatingButton" type="button" aria-label="Open customization controls" title="Customize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="preview-tools">
+    <span class="muted">Preview updates as you edit.</span>
+    <button class="btn" id="previewModeBtn" type="button">Hide editor controls</button>
+  </div>
+  <p class="muted" id="previewNote">This is an in-app preview. A website cannot automatically appear over other apps when the phone wakes or unlocks.</p>
+</section>
+
+<section class="panel editor" id="editor">
+  <div>
+    <h2 class="panel-title">Design editor</h2>
+    <div class="field">
+      <label for="mainText">Main letters / logo text</label>
+      <input id="mainText" type="text" maxlength="40" value="D A R K Z" placeholder="Enter letters or words">
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label for="subText">Small supporting text</label>
+      <input id="subText" type="text" maxlength="80" value="YOUR SCREEN. YOUR IDENTITY." placeholder="Optional subtitle">
+    </div>
+  </div>
+
+  <div class="section editor">
+    <h3 class="panel-title">Logo & background</h3>
+    <div class="field">
+      <label for="logoFile">Upload logo (PNG, JPG, SVG)</label>
+      <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+      <button class="btn" id="removeLogo" type="button">Remove uploaded logo</button>
+    </div>
+    <div class="field">
+      <label for="bgFile">Upload background image</label>
+      <input id="bgFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <button class="btn" id="removeBg" type="button">Remove background image</button>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="bgColor">Background color</label><input id="bgColor" type="color" value="#080808"></div>
+      <div class="field"><label for="textColor">Text color</label><input id="textColor" type="color" value="#f5f5f5"></div>
+    </div>
+    <div class="field"><label for="overlay">Dark overlay <span id="overlayValue">0%</span></label><input id="overlay" type="range" min="0" max="90" value="0"></div>
+  </div>
+
+  <div class="section editor">
+    <h3 class="panel-title">Typography & layout</h3>
+    <div class="grid2">
+      <div class="field"><label for="font">Font style</label><select id="font"><option value="system">Modern sans</option><option value="serif">Editorial serif</option><option value="mono">Monospace</option><option value="condensed">Condensed</option></select></div>
+      <div class="field"><label for="weight">Font weight</label><select id="weight"><option value="800">Extra bold</option><option value="600">Semibold</option><option value="400">Regular</option><option value="300">Light</option></select></div>
+    </div>
+    <div class="field"><label for="size">Main text size <span id="sizeValue">54px</span></label><input id="size" type="range" min="16" max="110" value="54"></div>
+    <div class="field"><label for="spacing">Letter spacing <span id="spacingValue">0.18em</span></label><input id="spacing" type="range" min="0" max="50" value="18"></div>
+    <div class="field"><label for="position">Vertical position</label><select id="position"><option value="center">Center</option><option value="top">Upper area</option><option value="bottom">Lower area</option></select></div>
+    <div class="field"><label for="align">Text alignment</label><select id="align"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div>
+  </div>
+
+  <div class="section editor">
+    <h3 class="panel-title">Floating customize button</h3>
+    <div class="switchline"><div><strong>Show floating button</strong><small>Toggle the button in the preview</small></div><input class="switch" id="floatEnabled" type="checkbox" checked></div>
+    <div class="field"><label for="opacity">Button transparency <span id="opacityValue">88%</span></label><input id="opacity" type="range" min="0" max="100" value="88"></div>
+    <div class="field"><label for="floatSize">Button size <span id="floatSizeValue">48px</span></label><input id="floatSize" type="range" min="32" max="72" value="48"></div>
+    <div class="switchline"><div><strong>Auto-hide button</strong><small>Hide it after 5 seconds without interaction</small></div><input class="switch" id="autoHide" type="checkbox"></div>
+    <p class="muted">Drag the floating button to reposition it. Its position is saved on this device.</p>
+  </div>
+
+  <div class="section editor">
+    <h3 class="panel-title">Display behavior</h3>
+    <div class="switchline"><div><strong>Tap preview to dismiss hint</strong><small>Tap the preview to hide the “tap to continue” message</small></div><input class="switch" id="tapDismiss" type="checkbox" checked></div>
+    <div class="switchline"><div><strong>Screenshot protection</strong><small>Available only in a native Android app, not a browser/PWA</small></div><input class="switch" id="secureScreen" type="checkbox" disabled></div>
+    <div class="notice">DARKZ currently runs as a web app. It cannot monitor Android unlock/wake events, display a system-wide floating overlay, or block screenshots. Those capabilities require a native Android version and relevant user permissions.</div>
+  </div>
+</section>
+</main>
+<footer>DARKZ · PRIVATE DESIGN SETTINGS ARE STORED LOCALLY ON THIS DEVICE</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const defaults = {
+    mainText:"D A R K Z",subText:"YOUR SCREEN. YOUR IDENTITY.",bgColor:"#080808",textColor:"#f5f5f5",
+    overlay:0,font:"system",weight:"800",size:54,spacing:18,position:"center",align:"center",
+    floatEnabled:true,opacity:88,floatSize:48,autoHide:false,tapDismiss:true,hintVisible:true,
+    floatX:null,floatY:null,logoData:"",bgData:""
+  };
+  let state = {...defaults};
+  let autoHideTimer = null;
+  let drag = null;
+
+  function toast(message){
+    const el=$("toast"); el.textContent=message; el.classList.add("show");
+    clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove("show"),1900);
+  }
+  function load(){
+    try{
+      const saved=localStorage.getItem("darkz_design_v1");
+      if(saved) state={...defaults,...JSON.parse(saved)};
+    }catch(e){state={...defaults};}
+  }
+  function persist(silent=true){
+    try{localStorage.setItem("darkz_design_v1",JSON.stringify(state));if(!silent)toast("Design saved on this device");}
+    catch(e){toast("Storage full. Remove a large image and try again.");}
+  }
+  function setValue(id,value){$(id).value=value;}
+  function syncControls(){
+    ["mainText","subText","bgColor","textColor","overlay","font","weight","size","spacing","position","align","opacity","floatSize"].forEach(id=>setValue(id,state[id]));
+    ["floatEnabled","autoHide","tapDismiss"].forEach(id=>$(id).checked=!!state[id]);
+  }
+  function render(){
+    $("mainPreview").textContent=state.mainText;
+    $("subPreview").textContent=state.subText;
+    $("mainPreview").style.color=state.textColor;
+    $("subPreview").style.color=state.textColor;
+    $("mainPreview").style.fontSize=state.size+"px";
+    $("mainPreview").style.fontWeight=state.weight;
+    $("mainPreview").style.letterSpacing=(state.spacing/100)+"em";
+    const fonts={system:"Inter,system-ui,sans-serif",serif:"Georgia,serif",mono:"ui-monospace,SFMono-Regular,monospace",condensed:"'Arial Narrow',Impact,sans-serif"};
+    $("mainPreview").style.fontFamily=fonts[state.font];
+    $("subPreview").style.fontFamily=fonts[state.font];
+    $("design").style.textAlign=state.align;
+    $("design").style.alignItems=state.align==="left"?"flex-start":state.align==="right"?"flex-end":"center";
+    $("preview").style.backgroundColor=state.bgColor;
+    $("previewBg").style.backgroundImage=state.bgData?`url("${state.bgData}")`:"none";
+    $("previewShade").style.background=`rgba(0,0,0,${Number(state.overlay)/100})`;
+    $("design").style.justifyContent=state.position==="top"?"flex-start":state.position==="bottom"?"flex-end":"center";
+    $("design").style.height="100%";
+    $("overlayValue").textContent=state.overlay+"%";
+    $("sizeValue").textContent=state.size+"px";
+    $("spacingValue").textContent=(state.spacing/100).toFixed(2)+"em";
+    $("opacityValue").textContent=state.opacity+"%";
+    $("floatSizeValue").textContent=state.floatSize+"px";
+    const float=$("floatingButton");
+    float.classList.toggle("hidden",!state.floatEnabled);
+    float.style.width=state.floatSize+"px";float.style.height=state.floatSize+"px";
+    float.style.backgroundColor=`rgba(245,245,245,${state.opacity/100})`;
+    float.style.opacity=state.opacity===0?"0.08":"1";
+    if(state.floatX!==null&&state.floatY!==null){
+      float.style.left=state.floatX+"px";float.style.top=state.floatY+"px";float.style.right="auto";float.style.bottom="auto";
+    }else{float.style.left="auto";float.style.top="auto";float.style.right="18px";float.style.bottom="18px";}
+    $("hintPreview").style.display=state.hintVisible?"block":"none";
+    const logo=$("logoPreview");
+    logo.style.display=state.logoData?"block":"none";
+    if(state.logoData)logo.src=state.logoData;
+    $("preview").style.cursor=state.tapDismiss?"pointer":"default";
+  }
+  function bindText(id,key){$(id).addEventListener("input",e=>{state[key]=e.target.value;render();persist();});}
+  function bindValue(id,key,cast=v=>v){$(id).addEventListener("input",e=>{state[key]=cast(e.target.value);render();persist();});$(id).addEventListener("change",e=>{state[key]=cast(e.target.value);render();persist();});}
+  function bindSelect(id,key){$(id).addEventListener("change",e=>{state[key]=e.target.value;render();persist();});}
+  function bindSwitch(id,key){$(id).addEventListener("change",e=>{state[key]=e.target.checked;render();persist();});}
+
+  load();syncControls();render();
+  bindText("mainText","mainText");bindText("subText","subText");
+  ["bgColor","textColor"].forEach(id=>bindValue(id,id));
+  ["overlay","size","spacing","opacity","floatSize"].forEach(id=>bindValue(id,id,Number));
+  ["font","weight","position","align"].forEach(id=>bindSelect(id,id));
+  [["floatEnabled","floatEnabled"],["autoHide","autoHide"],["tapDismiss","tapDismiss"]].forEach(([id,key])=>bindSwitch(id,key));
+
+  function readImage(file,key){
+    if(!file)return;
+    if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)){toast("Choose a supported image file.");return;}
+    if(file.size>3*1024*1024){toast("Please use an image smaller than 3 MB.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{state[key]=reader.result;render();persist();toast("Image added");};
+    reader.onerror=()=>toast("Could not read that image.");
+    reader.readAsDataURL(file);
+  }
+  $("logoFile").addEventListener("change",e=>readImage(e.target.files[0],"logoData"));
+  $("bgFile").addEventListener("change",e=>readImage(e.target.files[0],"bgData"));
+  $("removeLogo").addEventListener("click",()=>{state.logoData="";$("logoFile").value="";render();persist();});
+  $("removeBg").addEventListener("click",()=>{state.bgData="";$("bgFile").value="";render();persist();});
+  $("saveBtn").addEventListener("click",()=>persist(false));
+  $("resetBtn").addEventListener("click",()=>{
+    if(!confirm("Reset all DARKZ design settings on this device?"))return;
+    state={...defaults};syncControls();$("logoFile").value="";$("bgFile").value="";render();persist();toast("Design reset");
+  });
+  function setEditorOpen(open, scroll=true){
+    const editor=$("editor");
+    editor.style.display=open?"grid":"none";
+    $("previewModeBtn").textContent=open?"Hide editor controls":"Show editor controls";
+    if(open && scroll) editor.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("previewModeBtn").addEventListener("click",()=>{
+    const isHidden=$("editor").style.display==="none";
+    setEditorOpen(isHidden, false);
+  });
+  let suppressFloatingClick=false;
+  $("floatingButton").addEventListener("click",e=>{
+    if(suppressFloatingClick){
+      e.preventDefault();
+      suppressFloatingClick=false;
+      return;
+    }
+    const isHidden=$("editor").style.display==="none";
+    setEditorOpen(isHidden, true);
+    if(state.autoHide)startAutoHide();
+  });
+  $("preview").addEventListener("click",e=>{
+    if(e.target.closest("#floatingButton"))return;
+    if(state.tapDismiss&&state.hintVisible){state.hintVisible=false;render();persist();}
+  });
+  function startAutoHide(){
+    clearTimeout(autoHideTimer);
+    if(!state.autoHide)return;
+    autoHideTimer=setTimeout(()=>{state.floatEnabled=false;setValue("floatEnabled",false);render();persist();},5000);
+  }
+  ["pointerdown","pointermove"].forEach(ev=>$("preview").addEventListener(ev,()=>{if(state.autoHide){state.floatEnabled=true;setValue("floatEnabled",true);render();startAutoHide();}},{passive:true}));
+
+  const float=$("floatingButton");
+  float.addEventListener("pointerdown",e=>{
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    const rect=float.getBoundingClientRect(),parent=$("preview").getBoundingClientRect();
+    drag={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,left:rect.left-parent.left,top:rect.top-parent.top,moved:false,parent};
+    float.setPointerCapture(e.pointerId);
+  });
+  float.addEventListener("pointermove",e=>{
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+    if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;
+    if(!drag.moved)return;
+    const maxX=drag.parent.width-state.floatSize,maxY=drag.parent.height-state.floatSize;
+    state.floatX=Math.max(0,Math.min(maxX,drag.left+dx));
+    state.floatY=Math.max(0,Math.min(maxY,drag.top+dy));
+    float.style.left=state.floatX+"px";float.style.top=state.floatY+"px";float.style.right="auto";float.style.bottom="auto";
+  });
+  function finishDrag(e){
+    if(!drag)return;
+    if(drag.pointerId===e.pointerId&&drag.moved){
+      persist();
+      suppressFloatingClick=true;
+      setTimeout(()=>{suppressFloatingClick=false;},350);
+    }
+    drag=null;
+  }
+  float.addEventListener("pointerup",finishDrag);
+  float.addEventListener("pointercancel",finishDrag);
+  startAutoHide();
+})();
+</script>
+</body>
+</html>
