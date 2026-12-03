@@ -1716,8 +1716,8 @@ if (displayLaunch) {
   document.body.classList.add("display-launch");
   setEditorOpen(false, false);
 
-  history.pushState({darkzDisplay:true}, "", location.href);
-  window.addEventListener("popstate", closeDisplayMode);
+ // Do not add another DARKZ history entry.
+// Let Android handle the Back navigation.
 
   requestAnimationFrame(() => playEntranceAnimation());
 } else {
