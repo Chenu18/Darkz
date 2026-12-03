@@ -1,25 +1,27 @@
 
 {
-  "id": "/DARKZ/",
+  "id": "/Darkz/",
   "name": "DARKZ — Custom Display Studio",
   "short_name": "DARKZ",
   "description": "A customizable minimal display studio.",
-  "start_url": "/DARKZ/",
-  "scope": "/DARKZ/",
+  "start_url": "/Darkz/",
+  "scope": "/Darkz/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#080808",
   "theme_color": "#080808",
   "icons": [
     {
-      "src": "/DARKZ/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/DARKZ/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
