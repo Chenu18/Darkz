@@ -593,20 +593,7 @@ body.display-launch .preview {
   border: 0; border-radius: 0;
 }
 body.display-launch .design-main { font-size: clamp(36px, 9vw, 90px); }
-body.display-closed { background: #080808 !important; padding: 0 !important; min-height: 100dvh; }
-body.display-closed .app, body.display-closed .toast { display: none !important; }
-#closedScreen {
-  display: none;
-  min-height: 100dvh;
-  padding: 28px;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 14px;
-  text-align: center;
-  background: #080808;
-  color: #f5f5f5;
-}
+
 
 @media(max-width:760px) {
   .app { padding: 16px 12px 30px; }
@@ -1459,16 +1446,14 @@ document.addEventListener("fullscreenchange", () => {
 function closeDisplayMode() {
   if (!displayLaunch) return;
 
-  document.body.classList.remove("display-launch", "fullscreen-mode", "display-closed");
+  document.body.classList.remove(
+    "display-launch",
+    "fullscreen-mode",
+    "display-closed"
+  );
 
-  // Return to the previously opened app/screen.
-  if (history.length > 1) {
-    history.back();
-  } else {
-    window.close();
-  }
+  history.back();
 }
-
 
 $("replayAnimationBtn").addEventListener("click", () => {
   playEntranceAnimation();
@@ -1727,18 +1712,19 @@ load();
 syncControls();
 render();
 
-if (displayClosed) {
-  document.body.classList.add("display-closed");
-} else if (displayLaunch) {
+if (displayLaunch) {
   document.body.classList.add("display-launch");
   setEditorOpen(false, false);
-  // Keep Android/browser Back from revealing the editor underneath.
+
   history.pushState({darkzDisplay:true}, "", location.href);
   window.addEventListener("popstate", closeDisplayMode);
+
   requestAnimationFrame(() => playEntranceAnimation());
 } else {
   startAutoHide();
 }
+
+})();
 
 })();
 </script>
