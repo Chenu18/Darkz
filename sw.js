@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "darkz-pwa-v4";
+const CACHE_NAME = "darkz-pwa-v5";
 
 const APP_SHELL = [
   "./",
@@ -66,7 +66,7 @@ self.addEventListener("fetch", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
-  const targetUrl = new URL("./", self.location.href).href;
+  const targetUrl = new URL("./?mode=display", self.location.href).href;
 
   event.waitUntil(
     self.clients.matchAll({
@@ -74,15 +74,21 @@ self.addEventListener("notificationclick", event => {
       includeUncontrolled: true
     }).then(async clients => {
       for (const client of clients) {
-        if ("focus" in client) {
-          await client.focus();
-          return;
+        if (client.url.startsWith(self.location.origin) &&
+            "navigate" in client) {
+          try {
+            const updatedClient = await client.navigate(targetUrl);
+            if (updatedClient) {
+              await updatedClient.focus();
+              return;
+            }
+          } catch (error) {
+            // Fall through to opening a new window.
+          }
         }
       }
 
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
-      }
+      return self.clients.openWindow(targetUrl);
     })
   );
 });
