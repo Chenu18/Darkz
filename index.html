@@ -206,36 +206,22 @@ footer{margin-top:18px;text-align:center;color:#666;font-size:10px;letter-spacin
     installBtn.disabled = true;
     toast("DARKZ installed successfully");
   });
-    installBtn.addEventListener("click", async () => {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
+   
 
-      const result = await deferredInstallPrompt.userChoice;
+installBtn.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) {
+    toast("Open Chrome menu → Install app");
+    return;
+  }
 
-      if (result.outcome === "accepted") {
-        installBtn.textContent = "INSTALLING...";
-      }
+  deferredInstallPrompt.prompt();
+  const result = await deferredInstallPrompt.userChoice;
 
-      deferredInstallPrompt = null;
-    } else {
-      toast("Chrome menu ⋮ → Install app");
-    }
-  });
+  installBtn.textContent =
+    result.outcome === "accepted" ? "INSTALLING..." : "INSTALL APP";
 
-  installBtn.addEventListener("click", async () => {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-
-      const result = await deferredInstallPrompt.userChoice;
-      if (result.outcome === "accepted") {
-        installBtn.textContent = "INSTALLING...";
-      }
-
-      deferredInstallPrompt = null;
-    } else {
-      toast("Chrome menu ⋮ → Install app");
-    }
-  });
+  deferredInstallPrompt = null;
+});
   function load(){
     try{
       const saved=localStorage.getItem("darkz_design_v1");
