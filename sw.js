@@ -1,7 +1,6 @@
+const CACHE_NAME = "darkz-cache-v6";
 
-const CACHE_NAME = "darkz-pwa-v5";
-
-const APP_SHELL = [
+const APP_FILES = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
@@ -9,86 +8,103 @@ const APP_SHELL = [
   "./icon-512.png"
 ];
 
+// INSTALL
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_FILES))
       .then(() => self.skipWaiting())
   );
 });
 
+// ACTIVATE
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith("darkz-pwa-") && key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
-      ))
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key => key !== CACHE_NAME)
+            .map(key => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
+// FETCH
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(async () =>
-          await caches.match(event.request) ||
-          await caches.match("./index.html")
-        )
-    );
-    return;
-  }
-
   event.respondWith(
-    caches.match(event.request).then(cached =>
-      cached || fetch(event.request)
-    )
+    fetch(event.request)
+      .then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME)
+            .then(cache => cache.put(event.request, copy));
+        }
+
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request)
+          .then(cached => cached || caches.match("./index.html"))
+      )
   );
 });
 
+// NOTIFICATION CLICK
 self.addEventListener("notificationclick", event => {
-  event.notification.close();
+  event.waitUntil((async () => {
+    const notification = event.notification;
+    const data = notification.data || {};
 
-  const targetUrl = new URL("./?mode=display", self.location.href).href;
+    const targetURL = new URL(
+      data.url || "./?mode=display",
+      self.registration.scope
+    ).href;
 
-  event.waitUntil(
-    self.clients.matchAll({
+    const windows = await self.clients.matchAll({
       type: "window",
       includeUncontrolled: true
-    }).then(async clients => {
-      for (const client of clients) {
-        if (client.url.startsWith(self.location.origin) &&
-            "navigate" in client) {
-          try {
-            const updatedClient = await client.navigate(targetUrl);
-            if (updatedClient) {
-              await updatedClient.focus();
-              return;
-            }
-          } catch (error) {
-            // Fall through to opening a new window.
+    });
+
+    let appWindow = windows.find(client =>
+      client.url.startsWith(self.registration.scope)
+    );
+
+    if (appWindow) {
+      await appWindow.focus();
+
+      if ("navigate" in appWindow) {
+        await appWindow.navigate(targetURL);
+      }
+    } else {
+      await self.clients.openWindow(targetURL);
+    }
+
+    // Recreate the notification after it is clicked.
+    // Android may still control whether it remains visible.
+    if (data.keepNotification !== false) {
+      await new Promise(resolve => setTimeout(resolve, 700));
+
+      await self.registration.showNotification(
+        data.title || "DARKZ",
+        {
+          body: data.body || "Your custom display is active.",
+          icon: "./icon-192.png",
+          badge: "./icon-192.png",
+          tag: "darkz-active",
+          renotify: false,
+          requireInteraction: true,
+          data: {
+            url: "./?mode=display",
+            keepNotification: true
           }
         }
-      }
-
-      return self.clients.openWindow(targetUrl);
-    })
-  );
+      );
+    }
+  })());
 });
